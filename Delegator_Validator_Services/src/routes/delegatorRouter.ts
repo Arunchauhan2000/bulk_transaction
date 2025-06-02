@@ -1,14 +1,10 @@
-import { Router } from 'express';
-const router = Router();
+import express from "express";
+import { generateDelegatorKeys } from "../controllers/delegatorController";
+import { validateBody } from "../utils/validate";
+import { CreateDelegatorDto } from "../dtos/CreateDelegatorDto";
 
-router.get('/delegator/list', (req, res) => {
-    res.send('List of delegator');
-});
+const router = express.Router();
 
-router.get('/delegator/detail/:id', (req, res) => {
-    res.send(`delegator details :  ${req.params.id}`);
-});
+router.post("/generateDElegatorKeys", validateBody(CreateDelegatorDto), generateDelegatorKeys);
 
-
-
-export default router;
+export default router
