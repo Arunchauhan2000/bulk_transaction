@@ -20,10 +20,10 @@ export const validateBody = (dtoClass: any) => {
           constraints: err.constraints,
         })),
       });
-      return; // 👈 Ensure you return after sending the response
+      return; 
     }
 
     req.body = output;
-    next(); // ✅ This makes Express happy
+    next(); 
   };
 };

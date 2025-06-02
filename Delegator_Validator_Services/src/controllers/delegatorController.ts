@@ -2,6 +2,7 @@ import { Request, Response } from "express";
 import { exec } from "child_process";
 import { fromBech32 } from "@cosmjs/encoding";
 import dotenv from "dotenv";
+import { encryptMnemonic , decryptMnemonic} from "../services/kmsService"
 
 dotenv.config();
 
@@ -15,37 +16,34 @@ const convertEthmToEthereum = (ethmAddress: string): string => {
 
 export const generateDelegatorKeys = async (req: Request, res: Response) => {
   const { email } = req.body;
-  console.log(email,"LLLLLLL");
-  
   const username = email.split("@")[0];
-  const homeDir = `~/.${username}`;
-  const cmd1 = `ethermintd keys add ${username} --algo eth_secp256k1 --keyring-backend test --home ${homeDir}`;
+  const cmd1 = `ethermintd keys add ${username} --algo eth_secp256k1 --output json`;
 
-  exec(cmd1, (err, stdout, stderr) => {
+  exec(cmd1, async(err, stdout, stderr) => {
+    console.log(stdout,"stdout");
+    
     if (err) {
       return res.status(500).json({ error: stderr });
     }
 
     try {
-      const addressMatch = stdout.match(/address:\s*(.*)/);
-      const nameMatch = stdout.match(/name:\s*(.*)/);
+    const parsed = JSON.parse(stdout);
+    const { address, name, mnemonic } = parsed;
 
-      const address = addressMatch?.[1]?.trim();
-      const name = nameMatch?.[1]?.trim();
-
-      const getEthAddress = convertEthmToEthereum(address || "");
-
-      return res.status(200).json({
-        message: "Delegator key created",
-        data: { name, address, getEthAddress },
-        success: true,
-      });
-    } catch (e) {
-      console.error("Parsing error:", e);
-      return res.status(500).json({
-        message: "Unexpected error while parsing CLI output",
-        success: false,
-      });
-    }
+    const encryptedMnemonic = await encryptMnemonic(mnemonic);
+    
+    return res.status(200).json({
+      message: "Delegator key created securely",
+      data: {
+        name,
+        address,
+        ethAddress: convertEthmToEthereum(address),
+      },
+      success: true,
+    });
+  } catch (err) {
+    console.error("Parsing error:", err);
+    return res.status(500).json({ message: "Failed to parse key output" });
+  }
   });
 };
