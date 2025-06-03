@@ -19,6 +19,8 @@ export const encryptMnemonic = async (mnemonic: string): Promise<string> => {
   });
 
   const response = await client.send(command);
+  console.log(response,"response");
+  
 
   return Buffer.from(response.CiphertextBlob!).toString("base64");
 };
