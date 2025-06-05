@@ -33,23 +33,16 @@ var __importStar = (this && this.__importStar) || (function () {
     };
 })();
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.UserModel = void 0;
 const mongoose_1 = __importStar(require("mongoose"));
 const UserSchema = new mongoose_1.Schema({
-    email: { type: String, required: true, unique: true },
-    phone: { type: String },
-    profileImage: { type: String },
-    username: { type: String },
-    isUserActive: { type: Boolean, default: false },
-    walletAddress: { type: String },
-    password: { type: String, required: true },
-    encryptedKey: { type: String },
-    validatorOperatorAddress: { type: String },
-    withdrawWalletAddress: { type: String },
+    email: { type: String, required: true, unique: true, index: true },
+    walletAddress: { type: String, required: true },
+    encryptedMnemonic: { type: String, required: true },
+    username: { type: String, required: true },
+    createdAt: { type: Date, required: true },
+    withdrawWalletAddress: { type: String, default: null },
+    validatorOperatorAddress: { type: String, default: null, index: true },
+    validatorWalletAddress: { type: String, default: null, index: true },
     isWithdrawAddressSet: { type: Boolean, default: false },
-    isValidatorActive: { type: Boolean, default: false },
-    isJailed: { type: Boolean, default: false },
-    createdAt: { type: Date, default: Date.now },
-    validatorActiveTimestamp: { type: Date },
 });
-exports.UserModel = mongoose_1.default.model('User', UserSchema);
+exports.default = mongoose_1.default.model("User", UserSchema, "users");

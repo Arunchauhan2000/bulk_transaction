@@ -34,11 +34,20 @@ var __importStar = (this && this.__importStar) || (function () {
 })();
 Object.defineProperty(exports, "__esModule", { value: true });
 const mongoose_1 = __importStar(require("mongoose"));
+const ValidatorSchema = new mongoose_1.Schema({
+    validatorId: { type: mongoose_1.Schema.Types.ObjectId, ref: "User", required: true },
+    validatorWalletAddress: { type: String, required: true },
+    amount: { type: String, required: true },
+    validatorUsername: { type: String, required: true },
+    createdAt: { type: Date, default: () => new Date() },
+}, { _id: false } // disables automatic _id creation for embedded validator entries
+);
 const DelegatorSchema = new mongoose_1.Schema({
-    email: { type: String, required: true, unique: true },
+    userId: { type: mongoose_1.Schema.Types.ObjectId, ref: "User", required: true },
+    email: { type: String, required: true, unique: true, index: true },
     walletAddress: { type: String, required: true },
-    encryptedMnemonic: { type: String, required: true },
-    username: { type: String, required: true },
-    createdAt: { type: Date, required: true },
+    validators: { type: [ValidatorSchema], default: [] },
+}, {
+    timestamps: true, // automatically manages createdAt and updatedAt
 });
-exports.default = mongoose_1.default.model("Delegator", DelegatorSchema, "users");
+exports.default = mongoose_1.default.model("Delegator", DelegatorSchema, "delegators");
